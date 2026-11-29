@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>С Днём матери, мама! 💐</title>
+  
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #F6F2E6;
+      --bg-pink-soft: #FDEEF4;
+      --bg-lavender: #F3EBF8;
+      --accent-rose: #D87A96;
+      --accent-gold: #D4AF37;
+      --text-main: #4A3B42;
+      --text-muted: #7D6B73;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Montserrat', -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #FFFBF7 0%, var(--bg-pink-soft) 50%, var(--bg-lavender) 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       ЭКРАН ЗАСТАВКИ И ВИДИМЫЙ СРАЗУ БУКЕТ
+       ========================================================================== */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.5s ease, visibility 1.5s ease;
+      overflow: hidden;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-text-box {
+      text-align: center;
+      z-index: 50;
+      padding: 24px 28px;
+      margin: 0 16px;
+      background: rgba(255, 252, 247, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(90, 60, 70, 0.12);
+      border: 1px solid rgba(216, 122, 150, 0.25);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .intro-text-box.fade-out {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
+
+    .intro-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 5.5vw, 2.7rem);
+      font-style: italic;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .open-btn {
+      background: linear-gradient(135deg, #E58CA6 0%, #D06A88 100%);
+      color: #fff;
+      border: none;
+      padding: 15px 38px;
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(216, 122, 150, 0.4);
+      animation: pulseBtn 2.4s infinite;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Сцена для цветочного букета */
+    #bouquet-cloud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .flower-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 14px rgba(90, 50, 60, 0.15));
+      transition: opacity 0.8s ease;
+    }
+
+    /* ==========================================================================
+       ОСНОВНОЙ КОНТЕНТ ОТКРЫТКИ
+       ========================================================================== */
+    #main-card {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: clamp(40px, 8vh, 80px) 20px 60px;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #main-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-ornament {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+      opacity: 0.85;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 7.5vw, 4.2rem);
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-main);
+      line-height: 1.15;
+      margin-bottom: 32px;
+    }
+
+    .card-title span {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent-rose);
+      font-size: clamp(2rem, 6vw, 3.4rem);
+    }
+
+    .message-box {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 44px);
+      box-shadow: 0 15px 40px rgba(138, 98, 118, 0.08);
+      margin-bottom: 48px;
+    }
+
+    .message-text {
+      font-size: clamp(1.02rem, 2.8vw, 1.18rem);
+      font-weight: 300;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.85;
+    }
+
+    .message-text p + p {
+      margin-top: 16px;
+    }
+    .gallery-section {
+      margin-bottom: 48px;
+    }
+
+    .gallery-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
+      text-align: center;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .photo-grid {
+        gap: 24px;
+      }
+    }
+
+    .photo-card {
+      background: #fff;
+      padding: 10px 10px 16px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(138, 98, 118, 0.1);
+      transition: transform 0.4s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .photo-wrapper {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-pink-soft);
+    }
+
+    .photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .footer-signature {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .signature-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 5vw, 2.3rem);
+      font-style: italic;
+      color: var(--text-main);
+      margin-bottom: 28px;
+    }
+
+    .love-btn-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .love-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgba(216, 122, 150, 0.35);
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(216, 122, 150, 0.25);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+      user-select: none;
+    }
+
+    .love-btn:active {
+      transform: scale(0.88);
+    }
+
+    .love-btn:hover {
+      background: var(--bg-pink-soft);
+      transform: scale(1.08);
+    }
+
+    .love-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .flying-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1001;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН ЗАСТАВКИ -->
+  <div id="intro-screen">
+    <!-- Сцена с пышным букетом (сразу видна на экране!) -->
+    <div id="bouquet-cloud"></div>
+
+    <div class="intro-text-box" id="intro-text-box">
+      <p class="intro-subtitle">Для самой лучшей мамы на свете...</p>
+      <button class="open-btn" id="open-card-btn">Открыть открытку</button>
+    </div>
+  </div>
+
+  <!-- ОСНОВНАЯ ОТКРЫТКА -->
+  <main id="main-card">
+    <div class="top-ornament">🌸 ✨ 🌸</div>
+    
+    <h1 class="card-title">
+      С Днём матери,
+      <span>любимая мама!</span>
+    </h1>
+
+    <section class="message-box">
+      <div class="message-text">
+        <!-- ЗДЕСЬ МОЖНО ИЗМЕНИТЬ ТЕКСТ ПОЗДРАВЛЕНИЯ -->
+        <p>
+          Спасибо за твою бесконечную и безусловную любовь, терпение и мудрое сердце, 
+          которое всегда умеет понять, поддержать и согреть в любую минуту.
+        </p>
+        <p>
+          Мамочка, ты - мой главный ориентир и самый родной человек на свете. 
+          Пусть каждый твой день будет наполнен улыбками, лёгкостью, крепким 
+          здоровьем и поводом для тихой, светлой радости. Я очень тебя люблю!
+        </p>
+      </div>
+    </section>
+
+    <section class="gallery-section">
+      <h2 class="gallery-heading">Наши тёплые моменты</h2>
+      
+      <div class="photo-grid">
+        <!-- СЮДА ВСТАВЬ СВОЁ ФОТО 1 -->
+        <div class="photo-card">
+          <div class="photo-wrapper">
+            <img src="mama2.jpg" alt="Фото 1">
+          </div>
+          <p class="photo-caption">Самая красивая улыбка</p>
+        </div>
+
+        <!-- СЮДА ВСТАВЬ СВОЁ ФОТО 2 -->
+        <div class="photo-card">
+          <div class="photo-wrapper">
+            <img src="mama5.jpg" alt="Фото 2">
+          </div>
+          <p class="photo-caption">Всегда рядом</p>
+        </div>
+
+        <!-- СЮДА ВСТАВЬ СВОЁ ФОТО 3 -->
+        <div class="photo-card">
+          <div class="photo-wrapper">
+            <img src="mama4.jpg" alt="Фото 3">
+          </div>
+          <p class="photo-caption">Моменты счастья</p>
+        </div>
+
+        <!-- СЮДА ВСТАВЬ СВОЁ ФОТО 4 -->
+        <div class="photo-card">
+          <div class="photo-wrapper">
+            <img src="mama3.jpg" alt="Фото 4">
+          </div>
+          <p class="photo-caption">Бесконечная любовь</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-signature">
+      <!-- ЗДЕСЬ ЗАМЕНИ [Твоё Имя] НА СВОЁ ИМЯ -->
+      <p class="signature-text">Спасибо тебе за всё, мамуля!</p>
+      
+      <div class="love-btn-wrapper">
+        <button class="love-btn" id="love-btn" aria-label="Отправить сердечки">❤️</button>
+        <span class="love-hint">Нажми на сердечко</span>
+      </div>
+    </footer>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const introScreen = document.getElementById('intro-screen');
+      const introTextBox = document.getElementById('intro-text-box');
+      const openBtn = document.getElementById('open-card-btn');
+      const bouquetCloud = document.getElementById('bouquet-cloud');
+      const mainCard = document.getElementById('main-card');
+      const loveBtn = document.getElementById('love-btn');
+
+      let isStarted = false;
+      const flowerItems = []; // Сохраняем все цветы букета, чтобы потом красиво их раскрыть
+
+      function getFlowerSVG(type) {
+        switch (type) {
+          case 0: // Персиково-розовая пышная роза
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="50" cy="50" r="46" fill="#E99B88"/>
+              <path d="M50 8 C75 8 92 28 90 52 C88 78 68 92 48 90 C22 88 8 68 10 46 C12 22 30 8 50 8Z" fill="#F2B5A2"/>
+              <circle cx="42" cy="42" r="26" fill="#F8CFC0"/>
+              <circle cx="58" cy="56" r="24" fill="#E38B78"/>
+              <circle cx="50" cy="50" r="16" fill="#FCE2D8"/>
+              <circle cx="50" cy="50" r="8" fill="#D97360"/>
+            </svg>`;
+          case 1: // Белая ромашка с золотой серединкой
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <g fill="#FFFDF7">
+                <ellipse cx="50" cy="18" rx="8" ry="18"/>
+                <ellipse cx="50" cy="82" rx="8" ry="18"/>
+                <ellipse cx="18" cy="50" rx="18" ry="8"/>
+                <ellipse cx="82" cy="50" rx="18" ry="8"/>
+                <ellipse cx="27" cy="27" rx="8" ry="18" transform="rotate(-45 27 27)"/>
+                <ellipse cx="73" cy="73" rx="8" ry="18" transform="rotate(-45 73 73)"/>
+                <ellipse cx="73" cy="27" rx="8" ry="18" transform="rotate(45 73 27)"/>
+                <ellipse cx="27" cy="73" rx="8" ry="18" transform="rotate(45 27 73)"/>
+              </g>
+              <circle cx="50" cy="50" r="15" fill="#EAB543"/>
+              <circle cx="47" cy="47" r="7" fill="#F8D568"/>
+            </svg>`;
+          case 2: // Фиолетово-синий ирис / гортензия
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="35" cy="35" r="24" fill="#6A5ACD"/>
+              <circle cx="65" cy="35" r="24" fill="#7B68EE"/>
+              <circle cx="35" cy="65" r="24" fill="#5B4B9E"/>
+              <circle cx="65" cy="65" r="24" fill="#8470FF"/>
+              <circle cx="50" cy="50" r="22" fill="#9370DB"/>
+              <circle cx="50" cy="50" r="8" fill="#FFE66D"/>
+            </svg>`;
+          case 3: // Золотисто-медовый подсолнух / хризантема
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="50" cy="50" r="45" fill="#F3C669"/>
+              <circle cx="50" cy="50" r="36" fill="#F8D88B"/>
+              <circle cx="50" cy="50" r="26" fill="#E5A93B"/>
+              <circle cx="50" cy="50" r="14" fill="#8C5828"/>
+            </svg>`;
+          case 4: // Нежно-голубая гортензия
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="38" cy="40" r="22" fill="#9BB5D6"/>
+              <circle cx="62" cy="40" r="22" fill="#AFC6E3"/>
+              <circle cx="40" cy="62" r="22" fill="#88A4C7"/>
+              <circle cx="62" cy="62" r="22" fill="#BBD0EB"/>
+              <circle cx="50" cy="50" r="14" fill="#DCE7F5"/>
+            </svg>`;
+          default: // Кораллово-алый мак / пион
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="50" cy="50" r="44" fill="#E87A6B"/>
+              <circle cx="36" cy="42" r="24" fill="#F29487"/>
+              <circle cx="64" cy="54" r="24" fill="#DF6757"/>
+              <circle cx="50" cy="50" r="14" fill="#4A2C2A"/>
+              <circle cx="50" cy="50" r="6" fill="#F5C358"/>
+            </svg>`;
+        }
+      }
+
+      // 1. СРАЗУ при загрузке страницы создаём и показываем плотный букет в центре экрана
+      function buildInitialBouquet() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const minSide = Math.min(vw, vh);
+        const maxSide = Math.max(vw, vh);
+        const totalFlowers = vw < 600 ? 60 : 80;
+
+        for (let i = 0; i < totalFlowers; i++) {
+          const el = document.createElement('div');
+          el.className = 'flower-node';
+
+          const ratio = i / totalFlowers;
+          const spiralAngle = i * 2.39996;
+
+          // Координаты плотного букета в центре (виден сразу!)
+          const bouquetRadius = Math.sqrt(ratio) * (minSide * 0.36);
+          const bx = Math.cos(spiralAngle) * bouquetRadius;
+          const by = Math.sin(spiralAngle) * bouquetRadius;
+
+          // Координаты, когда букет распускается и заполняет весь экран
+          const screenRadius = Math.sqrt(ratio) * (maxSide * 0.80);
+          const sx = Math.cos(spiralAngle) * screenRadius;
+          const sy = Math.sin(spiralAngle) * screenRadius;
+
+          // Координаты плавного вылета за пределы экрана
+          const outRadius = maxSide * (1.15 + Math.random() * 0.3);
+          const ox = Math.cos(spiralAngle) * outRadius;
+          const oy = Math.sin(spiralAngle) * outRadius;
+
+          const baseSize = minSide * (0.19 + Math.random() * 0.14);
+          el.style.width = `${baseSize}px`;
+          el.style.height = `${baseSize}px`;
+          el.style.marginLeft = `${-baseSize / 2}px`;
+          el.style.marginTop = `${-baseSize / 2}px`;
+          el.style.zIndex = Math.floor(Math.random() * 30);
+
+          const rotStart = (Math.random() - 0.5) * 90;
+          el.style.transform = `translate3d(${bx}px, ${by}px, 0) scale(0.92) rotate(${rotStart}deg)`;
+          el.innerHTML = getFlowerSVG(i % 6);
+          bouquetCloud.appendChild(el);
+
+          flowerItems.push({ el, bx, by, sx, sy, ox, oy, rotStart, ratio });
+        }
+      }
+
+      // Собираем букет сразу при открытии страницы
+      buildInitialBouquet();
+
+      // 2. По нажатию кнопки букет МЕДЛЕННО распускается на весь экран и плавно разлетается
+      function openBouquetSlowly() {
+        flowerItems.forEach((item) => {
+          const rotMid = item.rotStart + (Math.random() - 0.5) * 70;
+          const rotEnd = rotMid + (Math.random() - 0.5) * 110;
+
+          const anim = item.el.animate([
+            {
+              // Начинаем из текущего собранного букета в центре
+              transform: `translate3d(${item.bx}px, ${item.by}px, 0) scale(0.92) rotate(${item.rotStart}deg)`,
+              opacity: 1,
+              offset: 0
+            },
+            {
+              // Плавно распускаемся на весь экран (как на 2-м фото)
+              transform: `translate3d(${item.sx}px, ${item.sy}px, 0) scale(1.48) rotate(${rotMid}deg)`,
+              opacity: 1,
+              offset: 0.42
+            },
+            {
+              // Небольшая пауза в распустившемся состоянии, чтобы полюбоваться
+              transform: `translate3d(${item.sx * 1.03}px, ${item.sy * 1.03}px, 0) scale(1.52) rotate(${rotMid + 8}deg)`,
+              opacity: 1,
+              offset: 0.55
+            },
+            {
+              // Очень мягко и медленно разлетаемся по краям экрана
+              transform: `translate3d(${item.ox}px, ${item.oy}px, 0) scale(1.65) rotate(${rotEnd}deg)`,
+              opacity: 0,
+              offset: 1
+            }
+          ], {
+            duration: 5400, // Медленная, плавная анимация (5.4 секунды)
+            delay: item.ratio * 350,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            fill: 'forwards'
+          });
+
+          anim.onfinish = () => item.el.remove();
+        });
+      }
+
+      openBtn.addEventListener('click', () => {
+        if (isStarted) return;
+        isStarted = true;
+
+        introTextBox.classList.add('fade-out');
+        openBouquetSlowly();
+
+        // Когда цветы начинают неспешно расходиться к краям, проявляем открытку
+        setTimeout(() => {
+          introScreen.classList.add('hidden');
+          mainCard.classList.add('visible');
+        }, 2000);
+      });
+
+      // Интерактивные сердечки внизу открытки
+      loveBtn.addEventListener('click', () => {
+        const rect = loveBtn.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+        const hearts = ['❤️', '🌸', '💖', '✨', '🌷'];
+
+        for (let i = 0; i < 20; i++) {
+          const el = document.createElement('div');
+          el.className = 'flying-heart';
+          el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+          el.style.fontSize = (18 + Math.random() * 16) + 'px';
+          el.style.left = originX + 'px';
+          el.style.top = originY + 'px';
+          document.body.appendChild(el);
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 120 + Math.random() * 200;
+          const destX = Math.cos(angle) * dist;
+          const destY = Math.sin(angle) * dist - 140;
+
+          const anim = el.animate([
+            { transform: 'translate3d(0,0,0) scale(0.4)', opacity: 1 },
+            { transform: `translate3d(${destX}px, ${destY}px, 0) scale(1.2)`, opacity: 0 }
+          ], {
+            duration: 1800 + Math.random() * 700,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'forwards'
+          });
+
+          anim.onfinish = () => el.remove();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
